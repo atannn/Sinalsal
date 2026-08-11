@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sinalsal Indonesia - Solusi Panel Surya</title>
+    
+    <!-- Tailwind CSS (Untuk Styling Cepat & Modern) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome (Icon) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Konfigurasi Tema Warna -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        solar: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9', // Primary Blue
+                            600: '#0284c7',
+                            900: '#0c4a6e', // Dark Blue
+                        },
+                        energy: {
+                            400: '#fbbf24',
+                            500: '#f59e0b', // Accent Yellow
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Transisi halus antar halaman */
+        .page-section {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .page-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #0ea5e9; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-gray-50 text-slate-800 font-sans">
+
+    <!-- NAVIGATION -->
+    <nav class="bg-white shadow-md fixed w-full z-50 top-0">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <!-- Logo -->
+                <div class="flex items-center cursor-pointer" onclick="router('home')">
+                    <i class="fa-solid fa-solar-panel text-solar-600 text-2xl mr-2"></i>
+                    <span class="font-bold text-xl tracking-tight text-solar-900">Solar<span class="text-energy-500">Tech</span></span>
+                </div>
+
+                <!-- Menu Kanan -->
+                <div class="flex items-center space-x-6">
+                    <div class="relative cursor-pointer" onclick="router('cart')">
+                        <i class="fa-solid fa-cart-shopping text-gray-600 text-xl hover:text-solar-600 transition"></i>
+                        <span id="cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full hidden">0</span>
+                    </div>
+                    <div class="hidden md:flex items-center space-x-2">
+                        <div class="w-8 h-8 rounded-full bg-solar-100 flex items-center justify-center text-solar-600 font-bold">
+                            A
+                        </div>
+                        <span class="text-sm font-medium text-gray-700">Admin/User</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENT WRAPPER -->
+    <main class="pt-24 pb-12 min-h-screen px-4 max-w-7xl mx-auto">
+
+        <!-- 1. HALAMAN HOME (KATALOG) -->
+        <section id="page-home" class="page-section active">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-r from-solar-900 to-solar-600 rounded-2xl p-8 mb-10 text-white relative overflow-hidden shadow-xl">
+                <div class="relative z-10 max-w-2xl">
+                    <h1 class="text-3xl md:text-5xl font-bold mb-4">Energi Masa Depan untuk Rumah Anda</h1>
+                    <p class="text-solar-100 mb-6 text-lg">Panel surya kualitas terbaik dengan berbagai pilihan Voltase & Wattage sesuai kebutuhan.</p>
+                    <button class="bg-energy-500 hover:bg-energy-400 text-white font-bold py-3 px-6 rounded-lg transition shadow-lg transform hover:-translate-y-1">
+                        Lihat Produk
+                    </button>
+                </div>
+                <!-- Dekorasi Background Absrak -->
+                <div class="absolute right-0 top-0 h-full w-1/2 bg-white opacity-10 transform skew-x-12 translate-x-20"></div>
+            </div>
+
+            <!-- Filter Kategori -->
+            <div class="flex space-x-4 mb-8 overflow-x-auto pb-2">
+                <button class="px-6 py-2 bg-solar-600 text-white rounded-full text-sm font-semibold shadow-md whitespace-nowrap">Semua Produk</button>
+                <button class="px-6 py-2 bg-white text-gray-600 border border-gray-200 rounded-full text-sm font-semibold hover:bg-gray-50 whitespace-nowrap">Monocrystalline</button>
+                <button class="px-6 py-2 bg-white text-gray-600 border border-gray-200 rounded-full text-sm font-semibold hover:bg-gray-50 whitespace-nowrap">Polycrystalline</button>
+                <button class="px-6 py-2 bg-white text-gray-600 border border-gray-200 rounded-full text-sm font-semibold hover:bg-gray-50 whitespace-nowrap">Inverter & Aki</button>
+            </div>
+
+            <!-- Grid Produk -->
+            <div id="product-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Produk akan di-render oleh JS -->
+            </div>
+        </section>
+
+        <!-- 2. HALAMAN DETAIL PRODUK -->
+        <section id="page-detail" class="page-section">
+            <button onclick="router('home')" class="mb-4 text-gray-500 hover:text-solar-600 flex items-center gap-2">
+                <i class="fa-solid fa-arrow-left"></i> Kembali
+            </button>
+            
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2">
+                    <!-- Gambar Produk -->
+                    <div class="p-8 bg-gray-100 flex items-center justify-center relative">
+                        <img id="detail-image" src="https://placehold.co/600x600/png" alt="Product" class="max-w-full h-auto rounded-lg shadow-sm mix-blend-multiply">
+                        <div class="absolute top-4 left-4 bg-energy-500 text-white text-xs font-bold px-3 py-1 rounded-full">Best Seller</div>
+                    </div>
+
+                    <!-- Info Produk -->
+                    <div class="p-8">
+                        <h2 id="detail-name" class="text-3xl font-bold text-gray-800 mb-2">Nama Produk</h2>
+                        <div class="flex items-center mb-4">
+                            <div class="flex text-energy-500 text-sm">
+                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+                            </div>
+                            <span class="text-gray-400 text-sm ml-2">(45 Terjual)</span>
+                        </div>
+                        
+                        <p id="detail-desc" class="text-gray-600 mb-6 leading-relaxed">
+                            Deskripsi produk akan muncul di sini. Panel surya efisiensi tinggi...
+                        </p>
+
+                        <!-- PILIHAN VARIAN (Logic Database: product_variants) -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Pilih Tipe (Voltase & Watt):</label>
+                            <div id="variant-options" class="grid grid-cols-2 gap-3">
+                                <!-- Varian Buttons injected via JS -->
+                            </div>
+                        </div>
+
+                        <div class="border-t border-gray-100 pt-6">
+                            <div class="flex items-end justify-between mb-6">
+                                <div>
+                                    <span class="text-gray-500 text-sm block">Harga Satuan</span>
+                                    <span id="detail-price" class="text-3xl font-bold text-solar-600">Rp 0</span>
+                                </div>
+                                <div class="flex items-center border border-gray-300 rounded-lg">
+                                    <button onclick="updateQty(-1)" class="px-3 py-1 hover:bg-gray-100 text-gray-600">-</button>
+                                    <input type="text" id="qty-input" value="1" readonly class="w-10 text-center border-none focus:ring-0 text-gray-700 font-semibold">
+                                    <button onclick="updateQty(1)" class="px-3 py-1 hover:bg-gray-100 text-gray-600">+</button>
+                                </div>
+                            </div>
+
+                            <button onclick="addToCart()" class="w-full bg-solar-600 hover:bg-solar-700 text-white font-bold py-4 rounded-xl shadow-lg transition transform hover:scale-[1.02] flex justify-center items-center gap-2">
+                                <i class="fa-solid fa-cart-plus"></i> Masukkan Keranjang
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. HALAMAN KERANJANG -->
+        <section id="page-cart" class="page-section">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+                <i class="fa-solid fa-shopping-bag text-solar-600"></i> Keranjang Belanja
+            </h2>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- List Item -->
+                <div class="lg:col-span-2 space-y-4" id="cart-items-container">
+                    <!-- Cart Item Injected via JS -->
+                    <div class="text-center py-10 bg-white rounded-lg shadow-sm">
+                        <p class="text-gray-400">Keranjang masih kosong.</p>
+                        <button onclick="router('home')" class="text-solar-600 font-semibold mt-2 hover:underline">Belanja Sekarang</button>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Belanja -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white p-6 rounded-xl shadow-md sticky top-24">
+                        <h3 class="text-lg font-bold mb-4">Ringkasan Pesanan</h3>
+                        <div class="space-y-3 text-sm text-gray-600 mb-6">
+                            <div class="flex justify-between">
+                                <span>Total Harga</span>
+                                <span id="cart-subtotal" class="font-semibold">Rp 0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Ongkir (Estimasi)</span>
+                                <span class="text-green-600 font-semibold">Gratis</span>
+                            </div>
+                            <div class="border-t pt-3 flex justify-between text-base text-gray-800 font-bold">
+                                <span>Total Tagihan</span>
+                                <span id="cart-total" class="text-solar-600">Rp 0</span>
+                            </div>
+                        </div>
+                        <button onclick="checkout()" class="w-full bg-solar-900 hover:bg-solar-800 text-white font-bold py-3 rounded-lg shadow transition">
+                            Checkout Sekarang
+                        </button>
+                        <p class="text-xs text-gray-400 mt-4 text-center"><i class="fa-solid fa-lock"></i> Pembayaran aman via Midtrans</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. HALAMAN INVOICE (POST-CHECKOUT / MIDTRANS) -->
+        <section id="page-invoice" class="page-section">
+            <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+                <!-- Header Invoice -->
+                <div class="bg-solar-900 p-8 text-white flex justify-between items-start">
+                    <div>
+                        <h2 class="text-2xl font-bold mb-1">Invoice</h2>
+                        <p class="text-solar-200 text-sm">Order ID: <span class="font-mono text-white" id="inv-number">INV/2024/001</span></p>
+                    </div>
+                    <div class="text-right">
+                        <span id="payment-status-badge" class="bg-energy-500 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">
+                            Pending
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Body Invoice -->
+                <div class="p-8">
+                    <div class="mb-8">
+                        <h3 class="text-gray-500 text-xs uppercase tracking-wider mb-2">Detail Pembeli</h3>
+                        <p class="font-bold text-gray-800">Customer Demo</p>
+                        <p class="text-gray-600 text-sm">Jl. Surya Kencana No. 88, Jakarta Selatan</p>
+                    </div>
+
+                    <div class="mb-8">
+                        <h3 class="text-gray-500 text-xs uppercase tracking-wider mb-4">Item Pembelian</h3>
+                        <div id="invoice-items" class="space-y-3">
+                            <!-- Items injected here -->
+                        </div>
+                        <div class="border-t border-gray-200 mt-4 pt-4 flex justify-between items-center">
+                            <span class="font-bold text-gray-700">Total Pembayaran</span>
+                            <span id="inv-total" class="text-2xl font-bold text-solar-600">Rp 0</span>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Aksi Midtrans -->
+                    <div id="payment-actions" class="space-y-3">
+                        <button onclick="simulateMidtransPopup()" class="w-full bg-solar-600 hover:bg-solar-700 text-white font-bold py-3 rounded-lg shadow-lg flex justify-center items-center gap-2 transition animate-pulse">
+                            <i class="fa-regular fa-credit-card"></i> Bayar Sekarang (Midtrans Snap)
+                        </button>
+                        <button onclick="router('home')" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-600 font-semibold py-3 rounded-lg transition">
+                            Belanja Lagi
+                        </button>
+                    </div>
+                    
+                    <!-- Pesan Sukses (Hidden by default) -->
+                    <div id="payment-success-msg" class="hidden text-center py-4 bg-green-50 rounded-lg border border-green-200">
+                        <i class="fa-solid fa-circle-check text-green-500 text-4xl mb-2"></i>
+                        <h3 class="text-lg font-bold text-green-700">Pembayaran Berhasil!</h3>
+                        <p class="text-green-600 text-sm">Terima kasih telah berbelanja energi masa depan.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div class="col-span-1 md:col-span-2">
+                <div class="flex items-center mb-4">
+                    <i class="fa-solid fa-solar-panel text-solar-500 text-2xl mr-2"></i>
+                    <span class="font-bold text-xl">Sinalsal</span>
+                </div>
+                <p class="text-slate-400 text-sm leading-relaxed max-w-sm">
+                    Platform e-commerce terpercaya untuk kebutuhan panel surya dan energi terbarukan di Indonesia.
+                </p>
+            </div>
+            <div>
+                <h4 class="font-bold mb-4">Layanan</h4>
+                <ul class="space-y-2 text-sm text-slate-400">
+                    <li><a href="#" class="hover:text-solar-500">Bantuan</a></li>
+                    <li><a href="#" class="hover:text-solar-500">Konfirmasi Pembayaran</a></li>
+                    <li><a href="#" class="hover:text-solar-500">Lacak Pesanan</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold mb-4">Hubungi Kami</h4>
+                <ul class="space-y-2 text-sm text-slate-400">
+                    <li><i class="fa-solid fa-envelope mr-2"></i> support@sinalsal.id</li>
+                    <li><i class="fa-solid fa-whatsapp mr-2"></i> +62 812 3456 7890</li>
+                </ul>
+            </div>
+        </div>
+        <div class="border-t border-slate-800 mt-10 pt-6 text-center text-slate-500 text-xs">
+            &copy; 2024 Sinalsal Indonesia. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- 1. DATA DUMMY (Mencerminkan Struktur Database) ---
+        
+        // Tabel: categories & products
+        const productsDB = [
+            {
+                id: 101,
+                name: "Solar Panel Monocrystalline Series X",
+                category: "Monocrystalline",
+                description: "Panel surya Monocrystalline efisiensi tinggi, cocok untuk atap rumah dengan area terbatas. Tahan cuaca ekstrem.",
+                image: "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&q=80&w=600",
+                // Tabel: product_variants
+                variants: [
+                    { id: 'v1', sku: 'MONO-12-100', voltage: '12V', wattage: '100WP', price: 850000, stock: 50 },
+                    { id: 'v2', sku: 'MONO-24-200', voltage: '24V', wattage: '200WP', price: 1650000, stock: 30 },
+                    { id: 'v3', sku: 'MONO-24-300', voltage: '24V', wattage: '300WP', price: 2400000, stock: 15 }
+                ]
+            },
+            {
+                id: 102,
+                name: "Solar Panel Polycrystalline Eco",
+                category: "Polycrystalline",
+                description: "Pilihan ekonomis dengan performa handal. Teknologi Polycrystalline yang tahan lama.",
+                image: "https://images.unsplash.com/photo-1592833159057-65a269f3d981?auto=format&fit=crop&q=80&w=600",
+                variants: [
+                    { id: 'v4', sku: 'POLY-12-50', voltage: '12V', wattage: '50WP', price: 450000, stock: 100 },
+                    { id: 'v5', sku: 'POLY-12-100', voltage: '12V', wattage: '100WP', price: 750000, stock: 80 }
+                ]
+            },
+            {
+                id: 103,
+                name: "Hybrid Solar Inverter 3000W",
+                category: "Inverter",
+                description: "Inverter pintar yang menggabungkan listrik PLN dan Tenaga Surya secara otomatis.",
+                image: "https://images.unsplash.com/photo-1548337138-e87d889cc369?auto=format&fit=crop&q=80&w=600",
+                variants: [
+                    { id: 'v6', sku: 'INV-24', voltage: '24V', wattage: '3000W', price: 3500000, stock: 10 },
+                    { id: 'v7', sku: 'INV-48', voltage: '48V', wattage: '5000W', price: 5500000, stock: 5 }
+                ]
+            }
+        ];
+
+        // State Global
+        let cart = []; // Array of { variantId, productId, qty, snapshotData }
+        let currentProduct = null;
+        let selectedVariant = null;
+
+        // --- 2. UTILITY FUNCTIONS ---
+        const formatRupiah = (number) => {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+        }
+
+        const router = (pageId) => {
+            // Hide all sections
+            document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+            // Show requested section
+            document.getElementById(`page-${pageId}`).classList.add('active');
+            
+            // Scroll top
+            window.scrollTo(0,0);
+
+            if(pageId === 'cart') renderCartPage();
+        }
+
+        // --- 3. LOGIC HALAMAN HOME ---
+        const renderProductList = () => {
+            const container = document.getElementById('product-list');
+            container.innerHTML = productsDB.map(product => {
+                // Ambil harga terendah untuk display "Mulai dari..."
+                const minPrice = Math.min(...product.variants.map(v => v.price));
+                
+                return `
+                <div class="bg-white rounded-xl shadow-md hover:shadow-xl transition duration-300 overflow-hidden group cursor-pointer border border-gray-100" onclick="openDetail(${product.id})">
+                    <div class="h-48 overflow-hidden relative">
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                        <div class="absolute bottom-0 left-0 bg-solar-600 text-white text-xs px-2 py-1 rounded-tr-lg">
+                            ${product.variants.length} Varian
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <p class="text-xs text-gray-500 mb-1 uppercase tracking-wide font-semibold">${product.category}</p>
+                        <h3 class="font-bold text-gray-800 text-lg mb-2 leading-tight group-hover:text-solar-600 transition">${product.name}</h3>
+                        <div class="flex items-center justify-between mt-4">
+                            <div>
+                                <p class="text-xs text-gray-400">Mulai dari</p>
+                                <p class="font-bold text-solar-600 text-lg">${formatRupiah(minPrice)}</p>
+                            </div>
+                            <button class="w-8 h-8 rounded-full bg-gray-100 text-solar-600 flex items-center justify-center hover:bg-solar-600 hover:text-white transition">
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // --- 4. LOGIC HALAMAN DETAIL ---
+        const openDetail = (id) => {
+            currentProduct = productsDB.find(p => p.id === id);
+            
+            // Default pilih varian pertama
+            selectedVariant = currentProduct.variants[0]; 
+            document.getElementById('qty-input').value = 1;
+
+            // Render Info Dasar
+            document.getElementById('detail-image').src = currentProduct.image;
+            document.getElementById('detail-name').innerText = currentProduct.name;
+            document.getElementById('detail-desc').innerText = currentProduct.description;
+            
+            renderVariants();
+            updateDetailPrice();
+            router('detail');
+        }
+
+        const renderVariants = () => {
+            const container = document.getElementById('variant-options');
+            container.innerHTML = currentProduct.variants.map(v => {
+                const isSelected = selectedVariant.id === v.id;
+                // Style dynamic class based on selection
+                const baseClass = "cursor-pointer border rounded-lg p-3 text-center transition select-none";
+                const activeClass = isSelected 
+                    ? "border-solar-500 bg-solar-50 text-solar-700 ring-1 ring-solar-500" 
+                    : "border-gray-200 hover:border-solar-300 text-gray-600";
+
+                return `
+                <div onclick="selectVariant('${v.id}')" class="${baseClass} ${activeClass}">
+                    <div class="font-bold text-sm">${v.voltage} - ${v.wattage}</div>
+                    <div class="text-xs mt-1 ${isSelected ? 'text-solar-600 font-semibold' : 'text-gray-400'}">Stok: ${v.stock}</div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        const selectVariant = (variantId) => {
+            selectedVariant = currentProduct.variants.find(v => v.id === variantId);
+            renderVariants(); // Re-render untuk update UI active state
+            updateDetailPrice();
+        }
+
+        const updateDetailPrice = () => {
+            document.getElementById('detail-price').innerText = formatRupiah(selectedVariant.price);
+        }
+
+        const updateQty = (change) => {
+            const input = document.getElementById('qty-input');
+            let val = parseInt(input.value) + change;
+            if(val < 1) val = 1;
+            if(val > selectedVariant.stock) {
+                alert("Mencapai batas stok tersedia");
+                val = selectedVariant.stock;
+            }
+            input.value = val;
+        }
+
+        const addToCart = () => {
+            const qty = parseInt(document.getElementById('qty-input').value);
+            
+            // Cek apakah item sudah ada di cart (variant id sama)
+            const existingItem = cart.find(item => item.variant.id === selectedVariant.id);
+
+            if(existingItem) {
+                existingItem.qty += qty;
+            } else {
+                cart.push({
+                    product: currentProduct,
+                    variant: selectedVariant,
+                    qty: qty
+                });
+            }
+
+            updateCartBadge();
+            alert("Berhasil ditambahkan ke keranjang!");
+            router('home');
+        }
+
+        const updateCartBadge = () => {
+            const badge = document.getElementById('cart-count');
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            badge.innerText = totalQty;
+            badge.classList.remove('hidden');
+            if(totalQty === 0) badge.classList.add('hidden');
+        }
+
+        // --- 5. LOGIC HALAMAN KERANJANG ---
+        const renderCartPage = () => {
+            const container = document.getElementById('cart-items-container');
+            
+            if(cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 bg-white rounded-lg shadow-sm">
+                        <i class="fa-solid fa-cart-arrow-down text-4xl text-gray-300 mb-4"></i>
+                        <p class="text-gray-500">Keranjang belanja Anda kosong.</p>
+                        <button onclick="router('home')" class="text-solar-600 font-semibold mt-2 hover:underline">Mulai Belanja</button>
+                    </div>`;
+                document.getElementById('cart-subtotal').innerText = formatRupiah(0);
+                document.getElementById('cart-total').innerText = formatRupiah(0);
+                return;
+            }
+
+            let subtotal = 0;
+            container.innerHTML = cart.map((item, index) => {
+                const totalItemPrice = item.variant.price * item.qty;
+                subtotal += totalItemPrice;
+
+                return `
+                <div class="flex flex-col sm:flex-row items-center bg-white p-4 rounded-xl shadow-sm border border-gray-100 gap-4">
+                    <img src="${item.product.image}" class="w-20 h-20 object-cover rounded-md bg-gray-100">
+                    <div class="flex-1 text-center sm:text-left">
+                        <h4 class="font-bold text-gray-800">${item.product.name}</h4>
+                        <div class="text-sm text-gray-500 mt-1">
+                            <span class="bg-gray-100 px-2 py-1 rounded text-xs font-mono text-gray-700">
+                                ${item.variant.voltage} / ${item.variant.wattage}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm text-gray-400 mb-1">${item.qty} x ${formatRupiah(item.variant.price)}</div>
+                        <div class="font-bold text-solar-600">${formatRupiah(totalItemPrice)}</div>
+                    </div>
+                    <button onclick="removeItem(${index})" class="text-red-400 hover:text-red-600 p-2">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+                `;
+            }).join('');
+
+            document.getElementById('cart-subtotal').innerText = formatRupiah(subtotal);
+            document.getElementById('cart-total').innerText = formatRupiah(subtotal); // Asumsi free shipping
+        }
+
+        const removeItem = (index) => {
+            cart.splice(index, 1);
+            updateCartBadge();
+            renderCartPage();
+        }
+
+        // --- 6. LOGIC CHECKOUT & INVOICE ---
+        const checkout = () => {
+            if(cart.length === 0) return alert("Keranjang kosong");
+            
+            // Generate Fake Order Number
+            const orderNum = "INV/" + new Date().getFullYear() + "/" + Math.floor(Math.random() * 10000);
+            document.getElementById('inv-number').innerText = orderNum;
+
+            // Render Invoice Items
+            let total = 0;
+            const itemHtml = cart.map(item => {
+                total += item.variant.price * item.qty;
+                return `
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">${item.product.name} (${item.variant.voltage}/${item.variant.wattage}) x${item.qty}</span>
+                    <span class="font-semibold text-gray-800">${formatRupiah(item.variant.price * item.qty)}</span>
+                </div>
+                `;
+            }).join('');
+            
+            document.getElementById('invoice-items').innerHTML = itemHtml;
+            document.getElementById('inv-total').innerText = formatRupiah(total);
+            
+            // Reset Payment UI State
+            document.getElementById('payment-actions').classList.remove('hidden');
+            document.getElementById('payment-success-msg').classList.add('hidden');
+            document.getElementById('payment-status-badge').className = "bg-energy-500 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide";
+            document.getElementById('payment-status-badge').innerText = "Pending";
+
+            router('invoice');
+        }
+
+        // --- 7. SIMULASI MIDTRANS ---
+        const simulateMidtransPopup = () => {
+            // Ini hanya simulasi frontend.
+            // Di real app, Anda akan memanggil API backend -> Backend minta snap_token ke Midtrans -> snap.pay(token)
+            
+            const confirmed = confirm("Simulasi: Popup Midtrans Terbuka.\nApakah Anda ingin menyelesaikan pembayaran?");
+            
+            if(confirmed) {
+                // Simulasi Loading
+                document.body.style.cursor = 'wait';
+                setTimeout(() => {
+                    document.body.style.cursor = 'default';
+                    
+                    // Update UI ke status PAID
+                    document.getElementById('payment-actions').classList.add('hidden');
+                    document.getElementById('payment-success-msg').classList.remove('hidden');
+                    
+                    const badge = document.getElementById('payment-status-badge');
+                    badge.innerText = "Paid / Settlement";
+                    badge.className = "bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide";
+
+                    // Clear Cart
+                    cart = [];
+                    updateCartBadge();
+
+                }, 1500);
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProductList();
+        });
+
+    </script>
+</body>
+</html>
